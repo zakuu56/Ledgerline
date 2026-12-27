@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0e1012">
+  <title>Ledgerline — Personal Ledger & Portfolio</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="onyx">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="3" y="4" width="26" height="24" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M9 12h14M9 17h14M9 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div><h1>Ledgerline</h1><span>Expense ledger · portfolio <b class="network-status" id="networkStatus">Online</b></span></div>
+    </div>
+    <div class="top-controls">
+      <label class="ctl"><span>Base currency</span><select id="baseCurrency"><option>AED</option><option>USD</option><option>KES</option><option>QAR</option></select></label>
+      <label class="ctl"><span>Theme</span><select id="themeSelect"><option value="onyx">Onyx Green</option><option value="graphite">Graphite Institutional</option><option value="midnight">Midnight Navy</option><option value="emerald">Emerald Dark</option><option value="noir">Noir AMOLED</option><option value="ivory">Ivory Light</option><option value="sand">Sand Warm</option><option value="custom">Custom colors</option></select></label>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+    <button class="tab-btn" data-tab="expenses">Expense Journal</button>
+    <button class="tab-btn" data-tab="calendar">Calendar</button>
+    <button class="tab-btn" data-tab="portfolio">Portfolio</button>
+    <button class="tab-btn" data-tab="extras">Extra Income · Savings</button>
+    <button class="tab-btn" data-tab="income">Income</button>
+    <button class="tab-btn" data-tab="settings">Settings</button>
+  </nav>
+  <main>
+    <section class="tab-page active" id="page-dashboard"></section>
+    <section class="tab-page" id="page-expenses"></section>
+    <section class="tab-page" id="page-calendar"></section>
+    <section class="tab-page" id="page-portfolio"></section>
+    <section class="tab-page" id="page-extras"></section>
+    <section class="tab-page" id="page-income"></section>
+    <section class="tab-page" id="page-settings"></section>
+  </main>
+  <button class="quick-entry-fab" id="quickEntryFab" data-open-quick-entry aria-label="Add an entry" title="Add an entry">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <span>Add</span>
+  </button>
+  <dialog class="quick-entry-dialog" id="quickEntryDialog" aria-labelledby="quickEntryTitle">
+    <form id="quickEntryForm">
+      <div class="quick-entry-head"><div><h2 id="quickEntryTitle">Add an entry</h2><p class="muted small">Choose a ledger and record it in one step.</p></div><button class="ai-close" type="button" data-close-quick-entry aria-label="Close">×</button></div>
+      <div class="quick-entry-grid">
+        <label class="ctl"><span>Entry type</span><select name="kind" id="quickEntryKind"><option value="expense">Expense</option><option value="income">Extra income</option><option value="saving">Savings</option><option value="investment">Investment</option></select></label>
+        <label class="ctl"><span>Date</span><input type="date" name="date" required></label>
+        <label class="ctl"><span>Time</span><input type="time" name="time" required></label>
+        <label class="ctl"><span>Category</span><select name="category" id="quickEntryCategory"></select></label>
+        <label class="ctl quick-entry-note"><span>Description</span><input name="note" placeholder="What was this for?"></label>
+        <label class="ctl"><span>Amount</span><input type="number" min="0" step="any" name="amount" required></label>
+        <label class="ctl"><span>Currency</span><select name="currency" id="quickEntryCurrency"></select></label>
+      </div>
+      <div class="quick-entry-actions"><button class="btn" type="button" data-close-quick-entry>Cancel</button><button class="btn primary" type="submit">Save entry</button></div>
+    </form>
+  </dialog>
+  <aside class="ai-panel" id="aiPanel" hidden>
+    <div class="ai-head"><span>Ledgerline AI</span><span class="ai-mode" id="aiMode">Offline · your ledger stays on this device</span><button class="ai-close" id="aiClose">×</button></div>
+    <div class="ai-log" id="aiLog"><div class="ai-msg ai">Ask me about spending, income, budgets, or portfolio.</div></div>
+    <div class="ai-suggestions" id="aiSuggestions"></div>
+    <form class="ai-form" id="aiForm"><input class="input" id="aiInput" placeholder="Ask about your finances…" autocomplete="off"><button class="btn primary" type="submit">Send</button></form>
+  </aside>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
