@@ -381,4 +381,4 @@ async function refreshPrices(){
  window.addEventListener('online',updateAssistantMode);window.addEventListener('offline',updateAssistantMode);
  save();applyTheme();$('#baseCurrency').value=state.settings.base;$('#themeSelect').value=state.settings.theme;renderDashboard();updateAssistantMode();
  updateNetworkStatus();
- if('serviceWorker' in navigator && /^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline support could not be enabled:',error));
+ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>registration.update()).catch(error=>console.warn('Offline support could not be enabled:',error));
