@@ -4,4 +4,6 @@ Ledgerline is a static, offline-capable personal finance ledger. To publish it w
 
 All journal data is stored in the user's browser. Do not commit ledger exports, API keys, or private financial records to this repository.
 
-Nairobi Stock Exchange price refresh requires a personal key for the Nairobi Stock Exchange API on RapidAPI. Enter it in Ledgerline's **Settings**; it is stored in that browser and excluded from JSON exports.
+Nairobi Stock Exchange price refresh requires a personal key for the Nairobi Stock Exchange API on RapidAPI. Enter it in Ledgerline's **Settings**; it is stored in that browser and excluded from JSON exports. The app tries the stock list endpoint first, then individual stock endpoints when the API does not provide a list. API errors are shown in the refresh notice.
+
+Portfolio allocation colors are editable for each holding. Calendar dots use the expenditure category colors, which can be changed in **Settings → Categories**.
