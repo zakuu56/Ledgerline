@@ -32,12 +32,20 @@ const ASSETS=[
  {name:'Avalanche',symbol:'AVAX',type:'crypto',exchange:'Crypto',currency:'USD',priceId:'avalanche-2'},
  {name:'Litecoin',symbol:'LTC',type:'crypto',exchange:'Crypto',currency:'USD',priceId:'litecoin'},
  {name:'Stellar',symbol:'XLM',type:'crypto',exchange:'Crypto',currency:'USD',priceId:'stellar'},
- {name:'Safaricom PLC',symbol:'SCOM',type:'stock',exchange:'NSE',currency:'KES'},
- {name:'KCB Group',symbol:'KCB',type:'stock',exchange:'NSE',currency:'KES'},
- {name:'Equity Group',symbol:'EQTY',type:'stock',exchange:'NSE',currency:'KES'},
- {name:'East African Breweries',symbol:'EABL',type:'stock',exchange:'NSE',currency:'KES'},
- {name:'Co-operative Bank',symbol:'COOP',type:'stock',exchange:'NSE',currency:'KES'},
+ {name:'Absa Bank Kenya PLC',symbol:'ABSA',type:'stock',exchange:'NSE',currency:'KES'},
  {name:'BAT Kenya',symbol:'BAT',type:'stock',exchange:'NSE',currency:'KES'},
+ {name:'CIC Insurance Group PLC',symbol:'CIC',type:'stock',exchange:'NSE',currency:'KES'},
+ {name:'Co-operative Bank',symbol:'COOP',type:'stock',exchange:'NSE',currency:'KES'},
+ {name:'East African Breweries',symbol:'EABL',type:'stock',exchange:'NSE',currency:'KES'},
+ {name:'Equity Group',symbol:'EQTY',type:'stock',exchange:'NSE',currency:'KES'},
+ {name:'KCB Group',symbol:'KCB',type:'stock',exchange:'NSE',currency:'KES'},
+ {name:'Kenya Electricity Generating Company PLC',symbol:'KEGN',type:'stock',exchange:'NSE',currency:'KES'},
+ {name:'KPC',symbol:'KPC',type:'stock',exchange:'NSE',currency:'KES'},
+ {name:'Kenya Power & Lighting Company PLC',symbol:'KPLC',type:'stock',exchange:'NSE',currency:'KES'},
+ {name:'NCBA Group PLC',symbol:'NCBA',type:'stock',exchange:'NSE',currency:'KES'},
+ {name:'Safaricom PLC',symbol:'SCOM',type:'stock',exchange:'NSE',currency:'KES'},
+ {name:'Sanlam Kenya PLC',symbol:'SLAM',type:'stock',exchange:'NSE',currency:'KES'},
+ {name:'Sameer Africa PLC',symbol:'SMER',type:'stock',exchange:'NSE',currency:'KES'},
  {name:'Apple Inc.',symbol:'AAPL',type:'stock',exchange:'NASDAQ',currency:'USD'},
  {name:'Microsoft Corp.',symbol:'MSFT',type:'stock',exchange:'NASDAQ',currency:'USD'},
  {name:'NVIDIA Corp.',symbol:'NVDA',type:'stock',exchange:'NASDAQ',currency:'USD'},
@@ -275,7 +283,7 @@ async function refreshPrices(){
      try{quotes=quoteRows(await requestNse('/stocks'))}catch(error){if(error.status!==404)throw error}
      const byTicker=new Map(quotes.map(quote=>[String(quote.ticker||quote.symbol||quote.code||'').trim().toUpperCase(),quote]));
      let nseUpdated=0,nseUnavailable=0,nseError='';
-     const endpointNames={SCOM:['Safaricom','SCOM'],KCB:['KCB Group','KCB'],EQTY:['Equity Group','EQTY'],EABL:['East African Breweries','EABL'],COOP:['Co-operative Bank','COOP'],BAT:['BAT Kenya','BAT']};
+     const endpointNames={ABSA:['Absa Bank Kenya','ABSA'],CIC:['CIC Insurance Group','CIC'],SCOM:['Safaricom','SCOM'],KCB:['KCB Group','KCB'],EQTY:['Equity Group','EQTY'],EABL:['East African Breweries','EABL'],COOP:['Co-operative Bank','COOP'],BAT:['BAT Kenya','BAT'],KEGN:['KenGen','KEGN'],KPC:['KPC'],KPLC:['Kenya Power','KPLC'],NCBA:['NCBA Group','NCBA'],SLAM:['Sanlam Kenya','SLAM'],SMER:['Sameer Africa','SMER']};
      for(const holding of nseStocks){
       let quote=byTicker.get(holding.symbol.trim().toUpperCase());
       if(!quote){
