@@ -80,6 +80,8 @@ function normalizeAiSettings(settings){
  delete settings.aiKey;delete settings.aiModel;
 }
 normalizeAiSettings(state.settings);
+state.settings.incomeDefault=0;
+state.settings.incomeOverrides=Object.assign({},state.settings.incomeOverrides||{});
 state.settings.customTheme=Object.assign({},DEFAULT_CUSTOM_THEME,state.settings.customTheme||{});
 state.settings.fx=Object.assign({USD:1,KES:130,QAR:3.64,AED:3.6725},state.settings.fx||{});
 state.settings.fxUpdated=state.settings.fxUpdated||'';
@@ -104,7 +106,6 @@ state.extras=state.extras.filter(e=>![
  ['saving','Emergency fund','Monthly transfer',500,'AED'],
  ['investment','Crypto','ETH purchase',1000,'AED']
 ].some(([kind,category,note,amount,currency])=>e.kind===kind&&e.category===category&&e.note===note&&e.amount===amount&&e.currency===currency));
-if(state.settings.incomeDefault===3500&&!Object.keys(state.settings.incomeOverrides||{}).length)state.settings.incomeDefault=0;
 if(state.settings.dailyTarget===150)state.settings.dailyTarget=0;
 if(state.settings.weeklyTarget===1000)state.settings.weeklyTarget=0;
 state.settings.categories.forEach(c=>{if(c.budget===originalBudgets.get(c.name))c.budget=0});
@@ -135,12 +136,12 @@ function renderDashboard(){
  const t=new Date(),todayISO=today(),monthF=`${t.getFullYear()}-${pad(t.getMonth()+1)}-01`,monthT=iso(new Date(t.getFullYear(),t.getMonth()+1,0)),yearF=`${t.getFullYear()}-01-01`,yearT=`${t.getFullYear()}-12-31`;
  const mon=monday(t),weekF=iso(mon),weekT=iso(addDays(mon,6)),range=(f,to)=>sumBase(state.expenses.filter(e=>e.date>=f&&e.date<=to));
  const todaySum=range(todayISO,todayISO),weekSum=range(weekF,weekT),monthSum=range(monthF,monthT),yearSum=range(yearF,yearT);
- const ym=`${t.getFullYear()}-${pad(t.getMonth()+1)}`,income=Number(state.settings.incomeOverrides[ym]??state.settings.incomeDefault)||0,extra=sumExtras('income',monthF,monthT),totalIncome=income+extra,monthSavings=sumExtras('saving',monthF,monthT),monthInvestments=sumExtras('investment',monthF,monthT),net=totalIncome-monthSum-monthSavings-monthInvestments,rate=totalIncome?(totalIncome-monthSum)/totalIncome*100:0;
+ const ym=`${t.getFullYear()}-${pad(t.getMonth()+1)}`,income=Number(state.settings.incomeOverrides[ym])||0,extra=sumExtras('income',monthF,monthT),totalIncome=income+extra,monthSavings=sumExtras('saving',monthF,monthT),monthInvestments=sumExtras('investment',monthF,monthT),net=totalIncome-monthSum-monthSavings-monthInvestments,rate=totalIncome?(totalIncome-monthSum)/totalIncome*100:0;
  const port=portfolioTotals(),savings=sumExtras('saving'),invest=sumExtras('investment'),netWorth=port.value+savings+invest;
  const by={};state.expenses.filter(e=>e.date>=monthF&&e.date<=monthT).forEach(e=>by[e.category]=(by[e.category]||0)+convert(e.amount,e.currency));
  const parts=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([label,value])=>({label,value,color:catColor(label)}));
  const budgets=state.settings.categories.filter(c=>c.budget>0).map(c=>({...c,spent:by[c.name]||0}));
- const bars=[];for(let i=5;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1),f=`${d.getFullYear()}-${pad(d.getMonth()+1)}-01`,to=iso(new Date(d.getFullYear(),d.getMonth()+1,0)),ym2=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;bars.push({label:SHORT[d.getMonth()],a:range(f,to),b:(Number(state.settings.incomeOverrides[ym2]??state.settings.incomeDefault)||0)+sumExtras('income',f,to)})}
+ const bars=[];for(let i=5;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1),f=`${d.getFullYear()}-${pad(d.getMonth()+1)}-01`,to=iso(new Date(d.getFullYear(),d.getMonth()+1,0)),ym2=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;bars.push({label:SHORT[d.getMonth()],a:range(f,to),b:(Number(state.settings.incomeOverrides[ym2])||0)+sumExtras('income',f,to)})}
  const W=560,H=240,L=52,R=10,T=14,B=30,iw=W-L-R,ih=H-T-B,max=Math.max(1,...bars.flatMap(x=>[x.a,x.b])),gw=iw/bars.length,bw=Math.min(24,gw*.32);let grid='';
  for(let g=0;g<=4;g++){const y=T+ih-ih*g/4;grid+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="var(--border)"/><text x="${L-6}" y="${y+4}" text-anchor="end" fill="var(--muted)" font-size="10">${fmtCompact(max*g/4)}</text>`}
  bars.forEach((x,i)=>{const x0=L+i*gw,h1=x.a/max*ih,h2=x.b/max*ih;grid+=`<rect x="${x0+gw/2-bw-2}" y="${T+ih-h1}" width="${bw}" height="${h1}" rx="3" fill="var(--bad)"/><rect x="${x0+gw/2+2}" y="${T+ih-h2}" width="${bw}" height="${h2}" rx="3" fill="var(--good)"/><text x="${x0+gw/2}" y="${H-8}" text-anchor="middle" fill="var(--muted)" font-size="10">${x.label}</text>`});
@@ -148,7 +149,7 @@ function renderDashboard(){
  $('#page-dashboard').innerHTML=`
  <div class="page-head"><div><h2>Dashboard</h2><p class="muted small">${MONTHS[t.getMonth()]+' '+t.getFullYear()} · ${todayISO}</p></div></div>
  <div class="grid stats">${stat('Spent today',todaySum,`${state.expenses.filter(e=>e.date===todayISO).length} entries`)}${stat('This week',weekSum,weekF+' – '+weekT)}${stat('This month',monthSum,MONTHS[t.getMonth()])}${stat('This year',yearSum,String(t.getFullYear()))}</div>
- <div class="grid stats">${stat('Income this month',income,'salary · base: '+state.settings.base,'pos')}${stat('Extra income this month',extra,'freelance, bonuses…','pos')}${stat('Net (income − spend)',net,'salary + extras − spend − savings − investments',net>=0?'pos':'neg')}${stat('Savings rate',null,'of total monthly income',rate>=0?'pos':'neg',rate.toFixed(1)+'%')}</div>
+ <div class="grid stats">${stat('Income this month',income,'salary · base: '+state.settings.base,'pos')}${stat('Extra income this month',extra,'freelance, bonuses…','pos')}${stat('Net (income − spend)',net,'salary + extras − spend − savings − investments',net>=0?'pos':'neg')}${stat('Savings rate',null,'income remaining after expenses',rate>=0?'pos':'neg',rate.toFixed(1)+'%')}</div>
  <div class="grid stats">${stat('Portfolio value',port.value,`invested ${fmt(port.invested)} · P&L ${fmtPct(port.pct)}`,port.pnl>=0?'pos':'neg')}${stat('Total savings',savings,'all savings entries','pos')}${stat('Investments (extras)',invest,'tracked separately','pos')}${stat('Net worth',netWorth,'portfolio + savings + investments','pos')}</div>
  <div class="split"><div class="card"><h3>Spending by category — ${MONTHS[t.getMonth()]}</h3>${parts.length?donut(parts,SHORT[t.getMonth()]+' spend'):'<p class="muted">No expenses this month.</p>'}<div class="legend">${parts.map(p=>`<span class="legend-item"><i style="background:${p.color}"></i>${esc(p.label)} · ${fmt(p.value)}</span>`).join('')}</div></div><div class="card"><h3>Monthly budgets</h3>${budgets.length?budgets.sort((a,b)=>b.spent/b.budget-a.spent/a.budget).map(b=>{const pct=Math.min(100,b.spent/b.budget*100);return`<div class="budget-row"><div class="budget-top"><span>${esc(b.name)}</span><span class="small muted">${fmt(b.spent)} / ${fmt(b.budget)}</span></div><div class="meter ${b.spent>b.budget?'over':''}"><i style="width:${pct}%"></i></div></div>`}).join(''):'<p class="muted">No budgets set.</p>'}</div></div>
  <div class="card"><h3>Income vs spending — last 6 months</h3><svg viewBox="0 0 ${W} ${H}" style="width:100%" class="chart">${grid}</svg><div class="legend"><span class="legend-item"><i style="background:var(--bad)"></i>Spending</span><span class="legend-item"><i style="background:var(--good)"></i>Income</span></div></div>
@@ -198,10 +199,10 @@ function openQuickEntry(){
   const years=Array.from({length:26},(_,i)=>2025+i);
   let y=window.incomeYear||new Date().getFullYear();
   if(!years.includes(y)){y=Math.max(2025,Math.min(2050,y));window.incomeYear=y}
-  const total=MONTHS.reduce((s,_,i)=>s+(Number(state.settings.incomeOverrides[`${y}-${pad(i+1)}`]??state.settings.incomeDefault)||0),0);
+  const total=MONTHS.reduce((s,_,i)=>s+(Number(state.settings.incomeOverrides[`${y}-${pad(i+1)}`])||0),0);
   const spent=sumBase(state.expenses.filter(e=>e.date.startsWith(String(y))));
   const extra=sumExtras('income',`${y}-01-01`,`${y}-12-31`);
-  $('#page-income').innerHTML=`<div class="page-head"><div><h2>Income</h2><p class="muted small">Monthly salary and annual totals</p></div></div><div class="toolbar card" style="margin-bottom:14px"><label class="ctl" style="max-width:360px"><span>Default monthly income (${state.settings.base})</span><input type="number" id="incomeDefault" value="${state.settings.incomeDefault}"></label><label class="ctl"><span>Year</span><select id="incomeYear">${years.map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select></label></div><div class="card"><table class="tbl"><thead><tr><th>Month</th><th class="num">Income</th><th>Source</th></tr></thead><tbody>${MONTHS.map((m,i)=>{const key=`${y}-${pad(i+1)}`,override=Object.prototype.hasOwnProperty.call(state.settings.incomeOverrides,key),val=Number(state.settings.incomeOverrides[key]??state.settings.incomeDefault)||0;return`<tr><td>${m}</td><td class="num"><input class="cell-input num-input" type="number" value="${val}" data-income-month="${key}"></td><td>${override?'<span class="badge">Custom</span>':'<span class="muted small">Default</span>'}</td></tr>`}).join('')}</tbody><tfoot><tr><td>Year total</td><td class="num">${fmt(total)}</td><td></td></tr></tfoot></table></div><div class="grid stats" style="margin-top:14px">${stat('Year income',total,String(y))}${stat('Extra income',extra,String(y),'pos')}${stat('Year spending',spent,String(y))}${stat('Year net',total+extra-spent,'income − spending',total+extra>=spent?'pos':'neg')}</div>`;
+  $('#page-income').innerHTML=`<div class="page-head"><div><h2>Income</h2><p class="muted small">Enter each month's income manually. Unentered months count as zero.</p></div></div><div class="toolbar card" style="margin-bottom:14px"><label class="ctl"><span>Year</span><select id="incomeYear">${years.map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select></label></div><div class="card"><table class="tbl"><thead><tr><th>Month</th><th class="num">Income (${state.settings.base})</th><th>Source</th></tr></thead><tbody>${MONTHS.map((m,i)=>{const key=`${y}-${pad(i+1)}`,override=Object.prototype.hasOwnProperty.call(state.settings.incomeOverrides,key),val=Number(state.settings.incomeOverrides[key])||0;return`<tr><td>${m}</td><td class="num"><input class="cell-input num-input" type="number" min="0" step="any" value="${val}" data-income-month="${key}"></td><td>${override?'<span class="badge">Manual</span>':'<span class="muted small">Not entered</span>'}</td></tr>`}).join('')}</tbody><tfoot><tr><td>Year total</td><td class="num">${fmt(total)}</td><td></td></tr></tfoot></table></div><div class="grid stats" style="margin-top:14px">${stat('Year income',total,String(y))}${stat('Extra income',extra,String(y),'pos')}${stat('Year spending',spent,String(y))}${stat('Year net',total+extra-spent,'income − spending',total+extra>=spent?'pos':'neg')}</div>`;
  }
 
  function renderSettings(){
@@ -262,9 +263,10 @@ async function refreshPrices(){
  const RENDER={dashboard:renderDashboard,expenses:renderExpenses,calendar:renderCalendar,portfolio:renderPortfolio,extras:renderExtras,income:renderIncome,settings:renderSettings};
  function activeTab(){return $('.tab-btn.active')?.dataset.tab||'dashboard'}
  function renderAll(){applyTheme();$('#baseCurrency').value=state.settings.base;$('#themeSelect').value=state.settings.theme;RENDER[activeTab()]()}
+ function changeBaseCurrency(nextBase){const previousBase=state.settings.base;if(previousBase===nextBase)return;state.settings.incomeOverrides=Object.fromEntries(Object.entries(state.settings.incomeOverrides).map(([month,amount])=>[month,convert(amount,previousBase,nextBase)]));state.settings.incomeDefault=0;state.settings.base=nextBase;save();renderAll()}
  function switchTab(tab){$$('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$$('.tab-page').forEach(p=>p.classList.toggle('active',p.id==='page-'+tab));RENDER[tab]();window.scrollTo(0,0)}
  $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab-btn');if(b)switchTab(b.dataset.tab)});
- $('#baseCurrency').addEventListener('change',e=>{state.settings.base=e.target.value;save();renderAll()});
+ $('#baseCurrency').addEventListener('change',e=>changeBaseCurrency(e.target.value));
  $('#themeSelect').addEventListener('change',e=>{state.settings.theme=e.target.value;save();renderAll()});
 
  document.addEventListener('submit',e=>{
@@ -283,11 +285,10 @@ async function refreshPrices(){
  document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='quickEntryKind')updateQuickEntryCategories();
-  if(t.id==='setBase'){state.settings.base=t.value;save();renderAll()}
+  if(t.id==='setBase')changeBaseCurrency(t.value);
   if(t.id==='incomeYear'){window.incomeYear=Number(t.value);renderIncome()}
   if(t.id==='dailyTarget'||t.id==='settingsDaily'){state.settings.dailyTarget=Number(t.value)||0;save();renderCalendar()}
   if(t.id==='weeklyTarget'||t.id==='settingsWeekly'){state.settings.weeklyTarget=Number(t.value)||0;save();renderCalendar()}
-  if(t.id==='incomeDefault'){state.settings.incomeDefault=Number(t.value)||0;save();renderIncome()}
   if(t.dataset.incomeMonth){state.settings.incomeOverrides[t.dataset.incomeMonth]=Number(t.value)||0;save();renderIncome()}
   if(t.dataset.fx){state.settings.fx[t.dataset.fx]=Number(t.value)||1;save()}
   if(t.dataset.themeColor){state.settings.customTheme[t.dataset.themeColor]=t.value;state.settings.theme='custom';save();applyTheme();$('#themeSelect').value='custom';$$('.swatch').forEach(b=>b.classList.toggle('active',b.dataset.setTheme==='custom'))}
@@ -332,7 +333,7 @@ async function refreshPrices(){
   log.scrollTop=log.scrollHeight;
  }
  function offlineAnswer(q){
-  const month=today().slice(0,7),monthExpenses=state.expenses.filter(x=>x.date.startsWith(month)),spend=sumBase(monthExpenses),income=Number(state.settings.incomeOverrides[month]??state.settings.incomeDefault)||0,extraIncome=sumExtras('income',`${month}-01`,today()),totals=new Map();
+  const month=today().slice(0,7),monthExpenses=state.expenses.filter(x=>x.date.startsWith(month)),spend=sumBase(monthExpenses),income=Number(state.settings.incomeOverrides[month])||0,extraIncome=sumExtras('income',`${month}-01`,today()),totals=new Map();
   monthExpenses.forEach(x=>totals.set(x.category,(totals.get(x.category)||0)+convert(x.amount,x.currency)));
   const top=[...totals].sort((a,b)=>b[1]-a[1])[0],word=q.toLowerCase();
   if(/budget|category/.test(word)){const rows=state.settings.categories.map(c=>({name:c.name,budget:Number(c.budget)||0,spent:totals.get(c.name)||0})).filter(c=>c.budget>0).sort((a,b)=>(b.spent/b.budget)-(a.spent/a.budget));if(!rows.length)return 'No monthly category budgets are set yet. You can add them in Settings.';const over=rows.filter(c=>c.spent>c.budget);return over.length?`Over budget this month: ${over.map(c=>`${c.name} (${fmt(c.spent)} spent of ${fmt(c.budget)})`).join('; ')}.`:`No categories are over budget this month. Highest budget use: ${rows[0].name} at ${fmt(rows[0].spent)} of ${fmt(rows[0].budget)}.`}
