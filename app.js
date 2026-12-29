@@ -256,6 +256,16 @@ async function refreshPrices(){
     if(price>0){h.current=convert(price,'USD',h.currency);updated++}else unavailable++;
    }catch(error){unavailable++}
   }
+  const nseStocks=state.holdings.filter(h=>h.exchange==='NSE'&&h.symbol);
+  await Promise.all(nseStocks.map(async h=>{
+   try{
+    const symbol=`${h.symbol}.NR`,response=await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5d&interval=1d`);
+    if(!response.ok)throw new Error(`NSE quote service returned ${response.status}`);
+    const data=await response.json(),quote=data.chart?.result?.[0],meta=quote?.meta||{},closes=quote?.indicators?.quote?.[0]?.close||[];
+    const price=Number(meta.regularMarketPrice)||[...closes].reverse().find(value=>Number.isFinite(value)&&value>0);
+    if(price>0){h.current=convert(price,meta.currency||h.currency,h.currency);updated++}else unavailable++;
+   }catch(error){unavailable++}
+  }));
   save();renderPortfolio();
   toast(updated?`Prices refreshed: ${updated} updated${unavailable?`, ${unavailable} unchanged`:''}`:'No live prices available — saved prices kept');
 }
