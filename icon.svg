@@ -1,5 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect x="4" y="4" width="120" height="120" rx="30" fill="#101215" stroke="#293039" stroke-width="4"/>
-  <rect x="24" y="24" width="80" height="80" rx="21" fill="none" stroke="#35d47b" stroke-width="8"/>
-  <path d="M43 48h42M43 64h42M43 80h25" fill="none" stroke="#35d47b" stroke-width="8" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="bg" x1="10" y1="8" x2="118" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#19212a"/>
+      <stop offset="1" stop-color="#0b1713"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="28" y1="22" x2="105" y2="99" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#35d47b" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#35d47b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bars" x1="32" y1="57" x2="96" y2="101" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a7f3c6"/>
+      <stop offset="1" stop-color="#35d47b"/>
+    </linearGradient>
+    <linearGradient id="line" x1="24" y1="68" x2="91" y2="33" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d5f5e3"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
+  <rect width="128" height="128" rx="30" fill="url(#glow)"/>
+  <rect x="1" y="1" width="126" height="126" rx="29" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="2"/>
+  <path d="M25 101.5h78" stroke="#d7e5dd" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"/>
+  <rect x="29" y="76" width="17" height="25" rx="5" fill="#80918e" fill-opacity=".7"/>
+  <rect x="55.5" y="62" width="17" height="39" rx="5" fill="#a8b9b1" fill-opacity=".84"/>
+  <rect x="82" y="45" width="17" height="56" rx="5" fill="url(#bars)"/>
+  <path d="m24 68 25-13 24-11 18-11" fill="none" stroke="#06110c" stroke-opacity=".35" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m24 66 25-13 24-11 18-11" fill="none" stroke="url(#line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="91" cy="31" r="7" fill="#102019" stroke="#f4fff8" stroke-width="3"/>
+  <circle cx="91" cy="31" r="2" fill="#35d47b"/>
 </svg>
