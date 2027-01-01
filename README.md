@@ -11,3 +11,5 @@ Portfolio allocation colors are editable for each holding. Calendar dots use the
 The NSE asset picker includes ABSA, CIC, COOP, EQTY, KEGN, KPC, KPLC, NCBA, SCOM, SLAM, and SMER.
 
 The dashboard's monthly balance carries forward prior income less expenses, savings, and investments, then includes the current month's activity.
+
+The online assistant supports OpenAI, Anthropic, Google Gemini, and GroqCloud. Add a provider API key in **Settings → Online assistant**; keys stay in the current browser and are excluded from JSON exports. Groq receives only the question, not personal ledger data.
