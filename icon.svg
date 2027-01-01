@@ -1,31 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="bg" x1="10" y1="8" x2="118" y2="120" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#19212a"/>
-      <stop offset="1" stop-color="#0b1713"/>
+    <linearGradient id="bg" x1="8" y1="4" x2="116" y2="124" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#192631"/>
+      <stop offset=".55" stop-color="#12211e"/>
+      <stop offset="1" stop-color="#0a1713"/>
     </linearGradient>
-    <linearGradient id="glow" x1="28" y1="22" x2="105" y2="99" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#35d47b" stop-opacity=".18"/>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 90 -92 0 90 25)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#35d47b" stop-opacity=".25"/>
       <stop offset="1" stop-color="#35d47b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheet" x1="31" y1="22" x2="94" y2="104" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#263a35"/>
+      <stop offset="1" stop-color="#182a25"/>
     </linearGradient>
-    <linearGradient id="bars" x1="32" y1="57" x2="96" y2="101" gradientUnits="userSpaceOnUse">
+    <linearGradient id="bar" x1="39" y1="62" x2="88" y2="96" gradientUnits="userSpaceOnUse">
       <stop stop-color="#a7f3c6"/>
       <stop offset="1" stop-color="#35d47b"/>
     </linearGradient>
-    <linearGradient id="line" x1="24" y1="68" x2="91" y2="33" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#d5f5e3"/>
+    <linearGradient id="trend" x1="28" y1="70" x2="93" y2="37" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b9ead0"/>
       <stop offset="1" stop-color="#fff"/>
     </linearGradient>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".7" fill="#fff" fill-opacity=".07"/>
+    </pattern>
   </defs>
-  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
-  <rect width="128" height="128" rx="30" fill="url(#glow)"/>
-  <rect x="1" y="1" width="126" height="126" rx="29" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="2"/>
-  <path d="M25 101.5h78" stroke="#d7e5dd" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"/>
-  <rect x="29" y="76" width="17" height="25" rx="5" fill="#80918e" fill-opacity=".7"/>
-  <rect x="55.5" y="62" width="17" height="39" rx="5" fill="#a8b9b1" fill-opacity=".84"/>
-  <rect x="82" y="45" width="17" height="56" rx="5" fill="url(#bars)"/>
-  <path d="m24 68 25-13 24-11 18-11" fill="none" stroke="#06110c" stroke-opacity=".35" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="m24 66 25-13 24-11 18-11" fill="none" stroke="url(#line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="91" cy="31" r="7" fill="#102019" stroke="#f4fff8" stroke-width="3"/>
-  <circle cx="91" cy="31" r="2" fill="#35d47b"/>
+  <path fill="url(#bg)" d="M0 0h128v128H0z"/>
+  <path fill="url(#glow)" d="M0 0h128v128H0z"/>
+  <path fill="url(#dots)" d="M0 0h128v128H0z"/>
+  <rect x="2" y="2" width="124" height="124" rx="29" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+  <rect x="20" y="17" width="88" height="96" rx="19" fill="#050d0b" fill-opacity=".3"/>
+  <rect x="18" y="15" width="88" height="96" rx="19" fill="url(#sheet)" stroke="#d8f4e4" stroke-opacity=".2" stroke-width="1.5"/>
+  <rect x="29" y="26" width="18" height="18" rx="6" fill="#35d47b"/>
+  <path d="M35 31v8m0-4h6m0-4v8" fill="none" stroke="#092016" stroke-linecap="round" stroke-width="2.3"/>
+  <path d="M54 31h35M54 38h24" fill="none" stroke="#e6f3eb" stroke-linecap="round" stroke-opacity=".68" stroke-width="2.2"/>
+  <path d="M29 51h66" stroke="#d8f4e4" stroke-opacity=".16"/>
+  <path d="M31 99h67" stroke="#d8f4e4" stroke-opacity=".2" stroke-linecap="round" stroke-width="2"/>
+  <rect x="35" y="78" width="14" height="21" rx="4" fill="#819892" fill-opacity=".82"/>
+  <rect x="57" y="67" width="14" height="32" rx="4" fill="#aac5b8" fill-opacity=".9"/>
+  <rect x="79" y="56" width="14" height="43" rx="4" fill="url(#bar)"/>
+  <path d="m29 73 22-10 20-10 21-12" fill="none" stroke="#05100b" stroke-opacity=".6" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/>
+  <path d="m29 71 22-10 20-10 21-12" fill="none" stroke="url(#trend)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/>
+  <circle cx="92" cy="38" r="7" fill="#172a23" stroke="#f4fff8" stroke-width="3"/>
+  <circle cx="92" cy="38" r="2" fill="#35d47b"/>
+  <circle cx="92" cy="38" r="10" fill="none" stroke="#35d47b" stroke-opacity=".18"/>
+  <path d="M28 105h68" stroke="#fff" stroke-opacity=".06" stroke-linecap="round"/>
 </svg>
