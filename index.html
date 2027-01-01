@@ -13,9 +13,22 @@
 <body data-theme="onyx">
   <header class="topbar">
     <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="3" y="4" width="26" height="24" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
-        <path d="M9 12h14M9 17h14M9 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <defs>
+          <linearGradient id="brand-bg" x1="4" y1="3" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#192631"/>
+            <stop offset="1" stop-color="#0a1713"/>
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#brand-bg)" stroke="#35d47b" stroke-opacity=".65" stroke-width="1.5"/>
+        <path d="M8 8v8h5V8m-5 4h5" fill="none" stroke="#35d47b" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+        <path d="M7 32h26" fill="none" stroke="#d8f4e4" stroke-opacity=".25" stroke-linecap="round" stroke-width="1.5"/>
+        <rect x="9" y="25" width="4.5" height="7" rx="1.5" fill="#809892"/>
+        <rect x="17.5" y="21" width="4.5" height="11" rx="1.5" fill="#aac5b8"/>
+        <rect x="26" y="16" width="4.5" height="16" rx="1.5" fill="#35d47b"/>
+        <path d="m7 23 8-4 7-3 10-7" fill="none" stroke="#06110c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="m7 22 8-4 7-3 10-7" fill="none" stroke="#f4fff8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="32" cy="8" r="3" fill="#172a23" stroke="#f4fff8" stroke-width="1.5"/>
       </svg>
       <div><h1>Ledgerline</h1><span>Expense ledger · portfolio <b class="network-status" id="networkStatus">Online</b></span></div>
     </div>
