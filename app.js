@@ -126,6 +126,11 @@ function catColor(n){const c=state.settings.categories.find(x=>x.name===n);retur
 function holdingValue(h){return h.qty*convert(h.current,h.currency)}
 function holdingInvested(h){return h.qty*convert(h.buy,h.currency)}
 function sumExtras(kind,from='',to=''){return state.extras.filter(e=>e.kind===kind&&(!from||e.date>=from)&&(!to||e.date<=to)).reduce((s,e)=>s+convert(e.amount,e.currency),0)}
+function ledgerBalanceThrough(endDate){
+ const endMonth=endDate.slice(0,7),income=Object.entries(state.settings.incomeOverrides).filter(([month])=>month<=endMonth).reduce((sum,[,amount])=>sum+(Number(amount)||0),0);
+ const extras=sumExtras('income','',endDate),spent=sumBase(state.expenses.filter(e=>e.date<=endDate)),savings=sumExtras('saving','',endDate),investments=sumExtras('investment','',endDate);
+ return income+extras-spent-savings-investments;
+}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.remove('show'),2600)}
 function applyTheme(){
  const body=document.body;
@@ -146,7 +151,7 @@ function renderDashboard(){
  const t=new Date(),todayISO=today(),monthF=`${t.getFullYear()}-${pad(t.getMonth()+1)}-01`,monthT=iso(new Date(t.getFullYear(),t.getMonth()+1,0)),yearF=`${t.getFullYear()}-01-01`,yearT=`${t.getFullYear()}-12-31`;
  const mon=monday(t),weekF=iso(mon),weekT=iso(addDays(mon,6)),range=(f,to)=>sumBase(state.expenses.filter(e=>e.date>=f&&e.date<=to));
  const todaySum=range(todayISO,todayISO),weekSum=range(weekF,weekT),monthSum=range(monthF,monthT),yearSum=range(yearF,yearT);
- const ym=`${t.getFullYear()}-${pad(t.getMonth()+1)}`,income=Number(state.settings.incomeOverrides[ym])||0,extra=sumExtras('income',monthF,monthT),totalIncome=income+extra,monthSavings=sumExtras('saving',monthF,monthT),monthInvestments=sumExtras('investment',monthF,monthT),net=totalIncome-monthSum-monthSavings-monthInvestments,rate=totalIncome?(totalIncome-monthSum)/totalIncome*100:0;
+ const ym=`${t.getFullYear()}-${pad(t.getMonth()+1)}`,income=Number(state.settings.incomeOverrides[ym])||0,extra=sumExtras('income',monthF,monthT),totalIncome=income+extra,monthSavings=sumExtras('saving',monthF,monthT),monthInvestments=sumExtras('investment',monthF,monthT),openingBalance=ledgerBalanceThrough(iso(new Date(t.getFullYear(),t.getMonth(),0))),net=openingBalance+totalIncome-monthSum-monthSavings-monthInvestments,rate=totalIncome?(totalIncome-monthSum)/totalIncome*100:0;
  const port=portfolioTotals(),savings=sumExtras('saving'),invest=sumExtras('investment'),netWorth=port.value+savings+invest;
  const by={};state.expenses.filter(e=>e.date>=monthF&&e.date<=monthT).forEach(e=>by[e.category]=(by[e.category]||0)+convert(e.amount,e.currency));
  const parts=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([label,value])=>({label,value,color:catColor(label)}));
@@ -159,7 +164,7 @@ function renderDashboard(){
  $('#page-dashboard').innerHTML=`
  <div class="page-head"><div><h2>Dashboard</h2><p class="muted small">${MONTHS[t.getMonth()]+' '+t.getFullYear()} · ${todayISO}</p></div></div>
  <div class="grid stats">${stat('Spent today',todaySum,`${state.expenses.filter(e=>e.date===todayISO).length} entries`)}${stat('This week',weekSum,weekF+' – '+weekT)}${stat('This month',monthSum,MONTHS[t.getMonth()])}${stat('This year',yearSum,String(t.getFullYear()))}</div>
- <div class="grid stats">${stat('Income this month',income,'salary · base: '+state.settings.base,'pos')}${stat('Extra income this month',extra,'freelance, bonuses…','pos')}${stat('Net (income − spend)',net,'salary + extras − spend − savings − investments',net>=0?'pos':'neg')}${stat('Savings rate',null,'income remaining after expenses',rate>=0?'pos':'neg',rate.toFixed(1)+'%')}</div>
+ <div class="grid stats">${stat('Income this month',income,'salary · base: '+state.settings.base,'pos')}${stat('Extra income this month',extra,'freelance, bonuses…','pos')}${stat('Balance left (incl. carryover)',net,'previous balance + income − spend − savings − investments',net>=0?'pos':'neg')}${stat('Savings rate',null,'income remaining after expenses',rate>=0?'pos':'neg',rate.toFixed(1)+'%')}</div>
  <div class="grid stats">${stat('Portfolio value',port.value,`invested ${fmt(port.invested)} · P&L ${fmtPct(port.pct)}`,port.pnl>=0?'pos':'neg')}${stat('Total savings',savings,'all savings entries','pos')}${stat('Investments (extras)',invest,'tracked separately','pos')}${stat('Net worth',netWorth,'portfolio + savings + investments','pos')}</div>
  <div class="split"><div class="card"><h3>Spending by category — ${MONTHS[t.getMonth()]}</h3>${parts.length?donut(parts,SHORT[t.getMonth()]+' spend'):'<p class="muted">No expenses this month.</p>'}<div class="legend">${parts.map(p=>`<span class="legend-item"><i style="background:${p.color}"></i>${esc(p.label)} · ${fmt(p.value)}</span>`).join('')}</div></div><div class="card"><h3>Monthly budgets</h3>${budgets.length?budgets.sort((a,b)=>b.spent/b.budget-a.spent/a.budget).map(b=>{const pct=Math.min(100,b.spent/b.budget*100);return`<div class="budget-row"><div class="budget-top"><span>${esc(b.name)}</span><span class="small muted">${fmt(b.spent)} / ${fmt(b.budget)}</span></div><div class="meter ${b.spent>b.budget?'over':''}"><i style="width:${pct}%"></i></div></div>`}).join(''):'<p class="muted">No budgets set.</p>'}</div></div>
  <div class="card"><h3>Income vs spending — last 6 months</h3><svg viewBox="0 0 ${W} ${H}" style="width:100%" class="chart">${grid}</svg><div class="legend"><span class="legend-item"><i style="background:var(--bad)"></i>Spending</span><span class="legend-item"><i style="background:var(--good)"></i>Income</span></div></div>
